@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DeepSeekHarnessX",
-    "description": "Affiche le solde du compte DeepSeek connecté au-dessus de Paramètres, en bas de la barre latérale, et fait tourner un halo dégradé autour du compositeur pendant le travail de l'IA. Paramètres → DeepSeekHarnessX contrôle la carte, le halo, sa vitesse et quatre palettes. Les préférences sont enregistrées dans le répertoire DSH ; le solde nécessite une connexion."
+    "description": "Affiche le solde du compte DeepSeek connecté au-dessus de Paramètres, en bas de la barre latérale, et fait tourner un halo dégradé autour du compositeur pendant le travail de l'IA. Paramètres → HarnessX contrôle la carte, le halo, sa vitesse et quatre palettes. Les préférences sont enregistrées dans le répertoire DSH ; le solde nécessite une connexion."
   }
 }
