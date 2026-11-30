@@ -5,6 +5,8 @@ window.__ModuleLoader__.load({
     const h = React.createElement
     const NS = 'sidebar-balance'
     const REFRESH_MS = 60_000
+    // The Platform usage endpoints are private and not yet usable; keep the client code for a later re-enable.
+    const SHOW_USAGE = false
     const PALETTES = [
       { id: 'stellar', label: 'paletteStellar', colors: ['#3b82f6', '#06b6d4', '#10b981', '#f59e0b', '#ec4899'] },
       { id: 'glacier', label: 'paletteGlacier', colors: ['#38bdf8', '#0ea5e9', '#67e8f9', '#818cf8'] },
@@ -372,7 +374,7 @@ window.__ModuleLoader__.load({
         const save = (value) => {
           saveQueue = saveQueue.then(async () => {
             try {
-              await fetch('sidebar-balance/settings', {
+              await fetch('deepseek-harness-x/settings', {
                 method: 'PUT',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify(value),
@@ -395,7 +397,7 @@ window.__ModuleLoader__.load({
         }
         void (async () => {
           try {
-            const response = await fetch('sidebar-balance/settings', { cache: 'no-store' })
+            const response = await fetch('deepseek-harness-x/settings', { cache: 'no-store' })
             if (!response.ok || dirty) return
             const stored = await response.json()
             if (dirty || stored === null || typeof stored !== 'object') return
@@ -534,7 +536,7 @@ window.__ModuleLoader__.load({
             let live = true
             const readUsage = async () => {
               try {
-                const response = await fetch('sidebar-balance/usage', { cache: 'no-store' })
+                const response = await fetch('deepseek-harness-x/usage', { cache: 'no-store' })
                 if (!response.ok) return
                 const payload = await response.json()
                 if (!live) return
@@ -552,7 +554,7 @@ window.__ModuleLoader__.load({
                 if (live) { setState({ phase: 'hidden' }); setUsage(null) }
                 return
               }
-              void readUsage()
+              if (SHOW_USAGE) void readUsage()
               try {
                 const result = await ctx.remote.account.getBalance(
                   ctx.accountUi.clientMetadata(ctx.locale.getSnapshot().active),
@@ -609,7 +611,7 @@ window.__ModuleLoader__.load({
             }, ready ? compactWallet(state.wallets[0]) : '—')
           }
 
-          const usageRows = usage === null ? [] : usage.unavailable !== undefined
+          const usageRows = !SHOW_USAGE || usage === null ? [] : usage.unavailable !== undefined
             ? [h('div', {
               key: 'usage',
               style: { color: 'var(--dsw-alias-label-tertiary)', fontSize: '11px', lineHeight: '14px' },
@@ -658,6 +660,8 @@ window.__ModuleLoader__.load({
               boxSizing: 'border-box',
               width: '100%',
               minWidth: 0,
+              minHeight: '42px',
+              justifyContent: 'center',
               margin: '4px 0 0',
               padding: '6px 12px',
             },

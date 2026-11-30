@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DeepSeekHarnessX",
-    "description": "Muestra el saldo de la cuenta DeepSeek conectada sobre Ajustes, al pie de la barra lateral, y gira un brillo degradado alrededor del compositor mientras la IA trabaja. Ajustes → DeepSeekHarnessX controla la tarjeta, el brillo, su velocidad y cuatro paletas. Las preferencias se guardan en el directorio DSH; el saldo requiere iniciar sesión. También muestra el gasto y el uso de tokens de hoy y de esta semana."
+    "description": "Muestra el saldo de la cuenta DeepSeek conectada sobre Ajustes, al pie de la barra lateral, y gira un brillo degradado alrededor del compositor mientras la IA trabaja. Ajustes → DeepSeekHarnessX controla la tarjeta, el brillo, su velocidad y cuatro paletas. Las preferencias se guardan en el directorio DSH; el saldo requiere iniciar sesión."
   }
 }

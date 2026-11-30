@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DeepSeekHarnessX",
-    "description": "Zeigt das Guthaben des angemeldeten DeepSeek-Kontos über den Einstellungen am Seitenleistenfuß und lässt während der KI-Arbeit einen Farbverlaufsring um das Eingabefeld kreisen. Einstellungen → DeepSeekHarnessX steuert Karte, Glühen, Geschwindigkeit und vier Paletten. Einstellungen werden im DSH-Home gespeichert; das Guthaben erfordert eine Anmeldung. Außerdem zeigt es die Ausgaben und Token-Nutzung von heute und dieser Woche."
+    "description": "Zeigt das Guthaben des angemeldeten DeepSeek-Kontos über den Einstellungen am Seitenleistenfuß und lässt während der KI-Arbeit einen Farbverlaufsring um das Eingabefeld kreisen. Einstellungen → DeepSeekHarnessX steuert Karte, Glühen, Geschwindigkeit und vier Paletten. Einstellungen werden im DSH-Home gespeichert; das Guthaben erfordert eine Anmeldung."
   }
 }

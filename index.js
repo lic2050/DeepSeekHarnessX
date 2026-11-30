@@ -1,9 +1,9 @@
 /** Host half of the sidebar balance bundle: persists the plugin's settings in the DSH home. */
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, rmdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
-const ROUTE = '/sidebar-balance/settings'
-const USAGE_ROUTE = '/sidebar-balance/usage'
+const ROUTE = '/deepseek-harness-x/settings'
+const USAGE_ROUTE = '/deepseek-harness-x/usage'
 const MAX_BODY_BYTES = 16 * 1024
 const USAGE_TTL_MS = 55_000
 const DEFAULT_SETTINGS = { card: true, glow: true, speed: 1, palette: 'stellar' }
@@ -166,10 +166,26 @@ export function apply(ctx) {
   // The app boot provides this home helper on every surface; without it the route stays off and settings remain session-only.
   const homePath = ctx.dshHomePath
   if (typeof homePath !== 'function') return
-  const file = homePath('sidebar-balance', 'settings.json')
+  const legacyFile = homePath('sidebar-balance', 'settings.json')
+  const file = homePath('deepseek-harness-x', 'settings.json')
 
+  // Move the pre-rename settings file once; a valid new file always wins.
+  const migrate = async () => {
+    try {
+      const legacy = await readFile(legacyFile, 'utf8')
+      await mkdir(dirname(file), { recursive: true })
+      await rename(legacyFile, file)
+      try { await rmdir(dirname(legacyFile)) } catch {}
+      return legacy
+    } catch { return null }
+  }
+  let migration
+  const migrateLegacy = () => (migration ??= migrate())
   const read = async () => {
-    try { return normalize(JSON.parse(await readFile(file, 'utf8'))) } catch { return { ...DEFAULT_SETTINGS } }
+    try { return normalize(JSON.parse(await readFile(file, 'utf8'))) } catch {}
+    const legacy = await migrateLegacy()
+    if (legacy === null) return { ...DEFAULT_SETTINGS }
+    try { return normalize(JSON.parse(legacy)) } catch { return { ...DEFAULT_SETTINGS } }
   }
   const write = async (value) => {
     await mkdir(dirname(file), { recursive: true })
@@ -177,6 +193,9 @@ export function apply(ctx) {
     await writeFile(temporary, JSON.stringify(value), 'utf8')
     await rename(temporary, file)
   }
+
+  // Migrate eagerly so the move does not depend on the first Client read.
+  void migrateLegacy()
 
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
@@ -203,7 +222,7 @@ export function apply(ctx) {
         sendJson(response, 400, { error: 'invalid-settings' })
       }
     },
-  }), 'sidebar-balance: settings route')
+  }), 'deepseek-harness-x: settings route')
 
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
@@ -219,5 +238,5 @@ export function apply(ctx) {
       }
       sendJson(response, 200, await readUsage(ctx))
     },
-  }), 'sidebar-balance: usage route')
+  }), 'deepseek-harness-x: usage route')
 }
