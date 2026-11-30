@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "HarnessX",
-    "description": "Shows the remaining balance of the signed-in DeepSeek account above Settings at the sidebar foot, and rotates a gradient glow around the composer while the AI works. Settings → HarnessX controls the card, the glow, its speed and four palettes. Preferences are saved in the DSH home; the balance needs an account sign-in."
-  }
-}

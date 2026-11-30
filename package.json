@@ -1,6 +1,6 @@
 {
-  "name": "@local/sidebar-balance",
-  "version": "1.1.1",
+  "name": "@local/deepseek-harness-x",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "exports": {

@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/sidebar-balance',
+  id: '@local/deepseek-harness-x',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -15,7 +15,8 @@ window.__ModuleLoader__.load({
       zh: {
         label: '余额',
         unavailable: '余额不可用',
-        settingsLabel: 'HarnessX',
+        usageToday: '今日', usageWeek: '本周', unitTokens: 'tokens', usageUnavailable: '用量不可用',
+        settingsLabel: 'DeepSeekHarnessX',
         cardSection: '余额卡片',
         cardShow: '显示余额卡片',
         cardShowDesc: '在侧边栏底部显示已登录账户的剩余余额。',
@@ -36,7 +37,8 @@ window.__ModuleLoader__.load({
       en: {
         label: 'Balance',
         unavailable: 'Balance unavailable',
-        settingsLabel: 'HarnessX',
+        usageToday: 'Today', usageWeek: 'This week', unitTokens: 'tokens', usageUnavailable: 'Usage unavailable',
+        settingsLabel: 'DeepSeekHarnessX',
         cardSection: 'Balance card',
         cardShow: 'Show balance card',
         cardShowDesc: 'Show the signed-in account balance at the sidebar foot.',
@@ -57,7 +59,8 @@ window.__ModuleLoader__.load({
       ja: {
         label: '残高',
         unavailable: '残高を取得できません',
-        settingsLabel: 'HarnessX',
+        usageToday: '今日', usageWeek: '今週', unitTokens: 'トークン', usageUnavailable: '用量を取得できません',
+        settingsLabel: 'DeepSeekHarnessX',
         cardSection: '残高カード',
         cardShow: '残高カードを表示',
         cardShowDesc: 'サイドバー下部にログイン中のアカウントの残高を表示します。',
@@ -78,7 +81,8 @@ window.__ModuleLoader__.load({
       es: {
         label: 'Saldo',
         unavailable: 'Saldo no disponible',
-        settingsLabel: 'HarnessX',
+        usageToday: 'Hoy', usageWeek: 'Esta semana', unitTokens: 'tokens', usageUnavailable: 'Uso no disponible',
+        settingsLabel: 'DeepSeekHarnessX',
         cardSection: 'Tarjeta de saldo',
         cardShow: 'Mostrar tarjeta de saldo',
         cardShowDesc: 'Muestra el saldo de la cuenta conectada al pie de la barra lateral.',
@@ -99,7 +103,8 @@ window.__ModuleLoader__.load({
       fr: {
         label: 'Solde',
         unavailable: 'Solde indisponible',
-        settingsLabel: 'HarnessX',
+        usageToday: "Aujourd'hui", usageWeek: 'Cette semaine', unitTokens: 'tokens', usageUnavailable: 'Usage indisponible',
+        settingsLabel: 'DeepSeekHarnessX',
         cardSection: 'Carte de solde',
         cardShow: 'Afficher la carte de solde',
         cardShowDesc: 'Affiche le solde du compte connecté au bas de la barre latérale.',
@@ -120,7 +125,8 @@ window.__ModuleLoader__.load({
       de: {
         label: 'Guthaben',
         unavailable: 'Guthaben nicht verfügbar',
-        settingsLabel: 'HarnessX',
+        usageToday: 'Heute', usageWeek: 'Diese Woche', unitTokens: 'Tokens', usageUnavailable: 'Nutzung nicht verfügbar',
+        settingsLabel: 'DeepSeekHarnessX',
         cardSection: 'Guthabenkarte',
         cardShow: 'Guthabenkarte anzeigen',
         cardShowDesc: 'Zeigt das Guthaben des angemeldeten Kontos am Seitenleistenfuß.',
@@ -141,7 +147,8 @@ window.__ModuleLoader__.load({
       ru: {
         label: 'Баланс',
         unavailable: 'Баланс недоступен',
-        settingsLabel: 'HarnessX',
+        usageToday: 'Сегодня', usageWeek: 'На этой неделе', unitTokens: 'токенов', usageUnavailable: 'Данные об использовании недоступны',
+        settingsLabel: 'DeepSeekHarnessX',
         cardSection: 'Карточка баланса',
         cardShow: 'Показывать карточку баланса',
         cardShowDesc: 'Показывает баланс аккаунта внизу боковой панели.',
@@ -162,7 +169,8 @@ window.__ModuleLoader__.load({
       pt: {
         label: 'Saldo',
         unavailable: 'Saldo indisponível',
-        settingsLabel: 'HarnessX',
+        usageToday: 'Hoje', usageWeek: 'Esta semana', unitTokens: 'tokens', usageUnavailable: 'Uso indisponível',
+        settingsLabel: 'DeepSeekHarnessX',
         cardSection: 'Cartão de saldo',
         cardShow: 'Mostrar cartão de saldo',
         cardShowDesc: 'Mostra o saldo da conta conectada no rodapé da barra lateral.',
@@ -334,6 +342,23 @@ window.__ModuleLoader__.load({
       }).format(Math.abs(value))}`
     }
 
+    function formatCost(value, symbol) {
+      const number = Number(value) || 0
+      if (number <= 0) return `${symbol}0.00`
+      if (number < 0.01) return `<${symbol}0.01`
+      return `${symbol}${number.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`
+    }
+
+    function formatTokens(value) {
+      return new Intl.NumberFormat('en-US', {
+        notation: 'compact',
+        maximumFractionDigits: 1,
+      }).format(Number(value) || 0)
+    }
+
     return {
       inject: ['slots', 'locale', 'remote', 'remote.account', 'accountUi'],
       apply(ctx) {
@@ -499,6 +524,7 @@ window.__ModuleLoader__.load({
         function Balance({ wide, t }) {
           const current = useSettings()
           const [state, setState] = React.useState({ phase: 'hidden' })
+          const [usage, setUsage] = React.useState(null)
 
           React.useEffect(() => {
             if (!current.card) {
@@ -506,11 +532,27 @@ window.__ModuleLoader__.load({
               return
             }
             let live = true
+            const readUsage = async () => {
+              try {
+                const response = await fetch('sidebar-balance/usage', { cache: 'no-store' })
+                if (!response.ok) return
+                const payload = await response.json()
+                if (!live) return
+                if (payload === null || typeof payload !== 'object' || payload.unavailable !== undefined) {
+                  setUsage({ unavailable: true })
+                } else if (payload.today !== undefined && payload.week !== undefined) {
+                  setUsage(payload)
+                }
+              } catch {
+                if (live) setUsage({ unavailable: true })
+              }
+            }
             const read = async () => {
               if (ctx.accountUi.getSnapshot().view?.status !== 'credential-stored') {
-                if (live) setState({ phase: 'hidden' })
+                if (live) { setState({ phase: 'hidden' }); setUsage(null) }
                 return
               }
+              void readUsage()
               try {
                 const result = await ctx.remote.account.getBalance(
                   ctx.accountUi.clientMetadata(ctx.locale.getSnapshot().active),
@@ -567,45 +609,93 @@ window.__ModuleLoader__.load({
             }, ready ? compactWallet(state.wallets[0]) : '—')
           }
 
+          const usageRows = usage === null ? [] : usage.unavailable !== undefined
+            ? [h('div', {
+              key: 'usage',
+              style: { color: 'var(--dsw-alias-label-tertiary)', fontSize: '11px', lineHeight: '14px' },
+            }, t('usageUnavailable'))]
+            : (() => {
+              const symbol = usage.currency === 'USD' ? '$' : '¥'
+              return ['today', 'week'].map(key => {
+                const reading = usage[key]
+                return h('div', {
+                  key,
+                  style: { display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 },
+                }, [
+                  h('span', {
+                    key: 'label',
+                    style: {
+                      flex: 'none',
+                      color: 'var(--dsw-alias-label-secondary)',
+                      fontSize: '11px',
+                      lineHeight: '14px',
+                    },
+                  }, key === 'today' ? t('usageToday') : t('usageWeek')),
+                  h('span', {
+                    key: 'value',
+                    style: {
+                      minWidth: 0,
+                      marginLeft: 'auto',
+                      overflow: 'hidden',
+                      color: 'var(--dsw-alias-label-secondary)',
+                      fontSize: '11px',
+                      lineHeight: '14px',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      fontVariantNumeric: 'tabular-nums',
+                    },
+                  }, `${formatCost(reading.cost, symbol)} · ${formatTokens(reading.tokens)} ${t('unitTokens')}`),
+                ])
+              })
+            })()
+
           return h('div', {
             title,
             style: {
               display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
+              flexDirection: 'column',
+              gap: '2px',
               boxSizing: 'border-box',
               width: '100%',
               minWidth: 0,
-              height: '42px',
               margin: '4px 0 0',
-              padding: '0 12px',
+              padding: '6px 12px',
             },
           }, [
-            h('span', {
-              key: 'label',
-              style: {
-                flex: 'none',
-                color: 'var(--dsw-alias-label-secondary)',
-                fontSize: '14px',
-                lineHeight: '22px',
-              },
-            }, t('label')),
-            h('span', {
-              key: 'amount',
-              style: {
-                minWidth: 0,
-                marginLeft: 'auto',
-                overflow: 'hidden',
-                color: ready ? 'var(--dsw-alias-label-primary)' : 'var(--dsw-alias-label-secondary)',
-                fontSize: '14px',
-                lineHeight: '22px',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                fontVariantNumeric: 'tabular-nums',
-              },
-            }, full),
+            h('div', {
+              key: 'balance',
+              style: { display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 },
+            }, [
+              h('span', {
+                key: 'label',
+                style: {
+                  flex: 'none',
+                  color: 'var(--dsw-alias-label-secondary)',
+                  fontSize: '14px',
+                  lineHeight: '22px',
+                },
+              }, t('label')),
+              h('span', {
+                key: 'amount',
+                style: {
+                  minWidth: 0,
+                  marginLeft: 'auto',
+                  overflow: 'hidden',
+                  color: ready ? 'var(--dsw-alias-label-primary)' : 'var(--dsw-alias-label-secondary)',
+                  fontSize: '14px',
+                  lineHeight: '22px',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  fontVariantNumeric: 'tabular-nums',
+                },
+              }, full),
+            ]),
+            ...usageRows,
           ])
         }
+
+        // 光晕与线宽会溢出卡片边缘，画布四周留出余量，路径才能压在边框圆角上。
+        const GLOW_BLEED = 8
 
         function GlowLayer({ sessionId, useSessionStatus }) {
           const current = useSettings()
@@ -625,19 +715,18 @@ window.__ModuleLoader__.load({
             if (ctx === null) return
             const { width, height, dpr, radius } = surface
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-            ctx.clearRect(0, 0, width, height)
+            ctx.clearRect(0, 0, width + GLOW_BLEED * 2, height + GLOW_BLEED * 2)
             const settings = settingsRef.current
             if (!settings.glow) return
             const palette = PALETTES.find(candidate => candidate.id === settings.palette) ?? PALETTES[0]
             const rgb = paletteColors(palette)
-            const pad = 2
-            const rw = width - pad * 2
-            const rh = height - pad * 2
+            const rw = width
+            const rh = height
             if (rw <= 0 || rh <= 0) return
-            const corner = Math.max(2, Math.min(radius - pad, rw / 2, rh / 2))
+            const corner = Math.max(2, Math.min(radius, rw / 2, rh / 2))
             const span = 0.36
             ctx.save()
-            ctx.translate(pad, pad)
+            ctx.translate(GLOW_BLEED, GLOW_BLEED)
             ctx.beginPath()
             ctx.roundRect(0, 0, rw, rh, corner)
             ctx.filter = 'blur(4px)'
@@ -664,10 +753,10 @@ window.__ModuleLoader__.load({
               const dpr = Math.min(2, window.devicePixelRatio || 1)
               const radius = parseFloat(window.getComputedStyle(card).borderTopLeftRadius) || 16
               surfaceRef.current = { width, height, dpr, radius }
-              canvas.width = Math.round(width * dpr)
-              canvas.height = Math.round(height * dpr)
-              canvas.style.width = `${width}px`
-              canvas.style.height = `${height}px`
+              canvas.width = Math.round((width + GLOW_BLEED * 2) * dpr)
+              canvas.height = Math.round((height + GLOW_BLEED * 2) * dpr)
+              canvas.style.width = `${width + GLOW_BLEED * 2}px`
+              canvas.style.height = `${height + GLOW_BLEED * 2}px`
               drawRef.current()
             }
             measure()
@@ -706,8 +795,8 @@ window.__ModuleLoader__.load({
             'aria-hidden': true,
             style: {
               position: 'absolute',
-              top: 0,
-              left: 0,
+              top: -GLOW_BLEED,
+              left: -GLOW_BLEED,
               display: 'block',
               pointerEvents: 'none',
               zIndex: 1,

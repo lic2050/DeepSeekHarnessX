@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "HarnessX",
-    "description": "Mostra o saldo da conta DeepSeek conectada acima de Configurações, no rodapé da barra lateral, e gira um brilho em degradê ao redor do compositor enquanto a IA trabalha. Configurações → HarnessX controla o cartão, o brilho, a velocidade e quatro paletas. As preferências ficam no diretório DSH; o saldo requer login."
-  }
-}
