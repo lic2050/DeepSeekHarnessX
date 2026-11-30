@@ -2,6 +2,12 @@
 
 All notable changes to DeepSeekHarnessX are documented here.
 
+## [1.3.2] - 2026-11-30
+
+### Added
+
+- A confirmation dialog appears when a manual update check finds a newer release; confirming installs it through the plugin manager.
+
 ## [1.3.1] - 2026-11-30
 
 ### Fixed
