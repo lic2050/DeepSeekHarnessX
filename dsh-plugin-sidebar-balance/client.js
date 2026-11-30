@@ -216,40 +216,96 @@ window.__ModuleLoader__.load({
       return Math.min(2.5, Math.max(0.3, Math.round(number * 10) / 10))
     }
 
-    /** Glow ring geometry lives on the card so it follows the composer's own radius and size. */
-    function glowCss(colors, speed) {
-      const step = 180 / Math.max(1, colors.length - 1)
-      const stops = colors.map((color, index) => `${color} ${20 + Math.round(index * step)}deg`).join(', ')
-      return `
-@property --sidebar-balance-glow-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@keyframes sidebar-balance-glow-spin { from { --sidebar-balance-glow-angle: 0deg; } to { --sidebar-balance-glow-angle: 360deg; } }
-[data-composer-card]:has([data-sb-glow])::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  box-sizing: border-box;
-  padding: 2px;
-  border-radius: inherit;
-  background: conic-gradient(from var(--sidebar-balance-glow-angle), transparent 0deg, ${stops}, transparent 240deg, transparent 360deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 240ms ease;
-  animation: sidebar-balance-glow-spin ${(4 / speed).toFixed(2)}s linear infinite;
-  animation-play-state: paused;
-}
-[data-composer-card]:has([data-sb-glow='on'])::before {
-  opacity: 1;
-  animation-play-state: running;
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-composer-card]:has([data-sb-glow])::before { animation: none; }
-}
-`
+    /** Point at fraction t of a rounded rectangle's perimeter, starting at the top-left and going clockwise. */
+    function pointOnRoundedRect(width, height, radius, t) {
+      const straightW = Math.max(0, width - radius * 2)
+      const straightH = Math.max(0, height - radius * 2)
+      const arc = (Math.PI * radius) / 2
+      const total = 2 * straightW + 2 * straightH + 4 * arc
+      let distance = (((t % 1) + 1) % 1) * total
+      if (distance < straightW) return [radius + distance, 0]
+      distance -= straightW
+      if (distance < arc) {
+        const angle = -Math.PI / 2 + (distance / arc) * (Math.PI / 2)
+        return [width - radius + Math.cos(angle) * radius, radius + Math.sin(angle) * radius]
+      }
+      distance -= arc
+      if (distance < straightH) return [width, radius + distance]
+      distance -= straightH
+      if (distance < arc) {
+        const angle = (distance / arc) * (Math.PI / 2)
+        return [width - radius + Math.cos(angle) * radius, height - radius + Math.sin(angle) * radius]
+      }
+      distance -= arc
+      if (distance < straightW) return [width - radius - distance, height]
+      distance -= straightW
+      if (distance < arc) {
+        const angle = Math.PI / 2 + (distance / arc) * (Math.PI / 2)
+        return [radius + Math.cos(angle) * radius, height - radius + Math.sin(angle) * radius]
+      }
+      distance -= arc
+      if (distance < straightH) return [0, height - radius - distance]
+      distance -= straightH
+      const angle = Math.PI + (distance / arc) * (Math.PI / 2)
+      return [radius + Math.cos(angle) * radius, radius + Math.sin(angle) * radius]
+    }
+
+    function hexToRgb(hex) {
+      return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]
+    }
+
+    function sampleRgb(colors, u) {
+      if (colors.length === 1) return colors[0]
+      const scaled = Math.max(0, Math.min(1, u)) * (colors.length - 1)
+      const index = Math.min(colors.length - 2, Math.floor(scaled))
+      const fraction = scaled - index
+      const one = colors[index]
+      const two = colors[index + 1]
+      return [
+        Math.round(one[0] + (two[0] - one[0]) * fraction),
+        Math.round(one[1] + (two[1] - one[1]) * fraction),
+        Math.round(one[2] + (two[2] - one[2]) * fraction),
+      ]
+    }
+
+    /**
+     * Conic gradient whose stops follow equal perimeter distances. Rotating its start
+     * by the phase keeps the long and short edges visually at the same linear speed.
+     */
+    function beamGradient(ctx, width, height, radius, phase, rgb, alpha, span) {
+      const centerX = width / 2
+      const centerY = height / 2
+      const [headX, headY] = pointOnRoundedRect(width, height, radius, phase)
+      const start = Math.atan2(headY - centerY, headX - centerX)
+      const gradient = ctx.createConicGradient(start, centerX, centerY)
+      const TWO_PI = Math.PI * 2
+      const samples = 24
+      let last = -1
+      for (let index = 0; index <= samples; index++) {
+        const u = index / samples
+        const [pointX, pointY] = pointOnRoundedRect(width, height, radius, phase + u * span)
+        const angle = Math.atan2(pointY - centerY, pointX - centerX)
+        let stop = ((((angle - start) % TWO_PI) + TWO_PI) % TWO_PI) / TWO_PI
+        if (index === 0) stop = 0
+        else if (stop <= last) stop = Math.min(0.98, last + 0.001)
+        last = stop
+        const [r, g, b] = sampleRgb(rgb, u)
+        const fade = Math.sin(Math.PI * u)
+        gradient.addColorStop(stop, `rgba(${r},${g},${b},${(alpha * fade).toFixed(3)})`)
+      }
+      gradient.addColorStop(Math.min(0.995, last + 0.002), 'rgba(0,0,0,0)')
+      gradient.addColorStop(1, 'rgba(0,0,0,0)')
+      return gradient
+    }
+
+    const paletteRgb = new Map()
+    function paletteColors(palette) {
+      let value = paletteRgb.get(palette.id)
+      if (value === undefined) {
+        value = palette.colors.map(hexToRgb)
+        paletteRgb.set(palette.id, value)
+      }
+      return value
     }
 
     function formatWallet({ balance, currency }) {
@@ -554,14 +610,111 @@ window.__ModuleLoader__.load({
         function GlowLayer({ sessionId, useSessionStatus }) {
           const current = useSettings()
           const running = useSessionStatus(map => sessionId !== undefined && map.get(sessionId)?.running === true)
+          const canvasRef = React.useRef(null)
+          const surfaceRef = React.useRef({ width: 0, height: 0, dpr: 1, radius: 16 })
+          const phaseRef = React.useRef(0)
+          const settingsRef = React.useRef(current)
+          settingsRef.current = current
+          const drawRef = React.useRef(() => {})
+
+          const draw = () => {
+            const canvas = canvasRef.current
+            const surface = surfaceRef.current
+            if (canvas === null || surface.width === 0) return
+            const ctx = canvas.getContext('2d')
+            if (ctx === null) return
+            const { width, height, dpr, radius } = surface
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+            ctx.clearRect(0, 0, width, height)
+            const settings = settingsRef.current
+            if (!settings.glow) return
+            const palette = PALETTES.find(candidate => candidate.id === settings.palette) ?? PALETTES[0]
+            const rgb = paletteColors(palette)
+            const pad = 2
+            const rw = width - pad * 2
+            const rh = height - pad * 2
+            if (rw <= 0 || rh <= 0) return
+            const corner = Math.max(2, Math.min(radius - pad, rw / 2, rh / 2))
+            const span = 0.36
+            ctx.save()
+            ctx.translate(pad, pad)
+            ctx.beginPath()
+            ctx.roundRect(0, 0, rw, rh, corner)
+            ctx.filter = 'blur(4px)'
+            ctx.lineWidth = 6
+            ctx.strokeStyle = beamGradient(ctx, rw, rh, corner, phaseRef.current, rgb, 0.5, span)
+            ctx.stroke()
+            ctx.filter = 'none'
+            ctx.lineWidth = 2
+            ctx.strokeStyle = beamGradient(ctx, rw, rh, corner, phaseRef.current, rgb, 0.95, span)
+            ctx.stroke()
+            ctx.restore()
+          }
+          drawRef.current = draw
+
+          React.useEffect(() => {
+            if (!current.glow) return
+            const canvas = canvasRef.current
+            const card = canvas?.closest('[data-composer-card]')
+            if (!canvas || !card) return
+            const measure = () => {
+              const width = card.offsetWidth
+              const height = card.offsetHeight
+              if (width === 0 || height === 0) return
+              const dpr = Math.min(2, window.devicePixelRatio || 1)
+              const radius = parseFloat(window.getComputedStyle(card).borderTopLeftRadius) || 16
+              surfaceRef.current = { width, height, dpr, radius }
+              canvas.width = Math.round(width * dpr)
+              canvas.height = Math.round(height * dpr)
+              canvas.style.width = `${width}px`
+              canvas.style.height = `${height}px`
+              drawRef.current()
+            }
+            measure()
+            const observer = new ResizeObserver(measure)
+            observer.observe(card)
+            window.addEventListener('resize', measure)
+            return () => {
+              observer.disconnect()
+              window.removeEventListener('resize', measure)
+            }
+          }, [current.glow])
+
+          React.useEffect(() => {
+            if (!current.glow || !running) return
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              drawRef.current()
+              return
+            }
+            let raf = 0
+            let last = 0
+            const step = (timestamp) => {
+              const dt = last === 0 ? 0.016 : Math.min(0.05, (timestamp - last) / 1000)
+              last = timestamp
+              phaseRef.current = (phaseRef.current + dt * 0.25 * current.speed) % 1
+              drawRef.current()
+              raf = window.requestAnimationFrame(step)
+            }
+            raf = window.requestAnimationFrame(step)
+            return () => { window.cancelAnimationFrame(raf) }
+          }, [running, current.glow, current.speed, current.palette])
+
           if (!current.glow) return null
-          const palette = PALETTES.find(candidate => candidate.id === current.palette) ?? PALETTES[0]
-          return h(React.Fragment, null,
-            h('style', null, glowCss(palette.colors, current.speed)),
-            h('span', {
-              'data-sb-glow': running ? 'on' : 'off',
-              style: { display: 'none' },
-            }))
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          return h('canvas', {
+            ref: canvasRef,
+            'aria-hidden': true,
+            style: {
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              display: 'block',
+              pointerEvents: 'none',
+              zIndex: 1,
+              opacity: running ? 1 : 0,
+              transition: reduced ? 'none' : 'opacity 240ms ease',
+            },
+          })
         }
 
         ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
