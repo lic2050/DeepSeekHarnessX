@@ -2,6 +2,12 @@
 
 All notable changes to DeepSeekHarnessX are documented here.
 
+## [1.3.1] - 2026-11-30
+
+### Fixed
+
+- Tuned the composer glow path's corner radius for a cleaner fit around the input card.
+
 ## [1.3.0] - 2026-11-30
 
 ### Added

@@ -838,7 +838,7 @@ window.__ModuleLoader__.load({
             const rw = width
             const rh = height
             if (rw <= 0 || rh <= 0) return
-            const corner = Math.max(2, Math.min(radius, rw / 2, rh / 2))
+            const corner = Math.max(2, Math.min(radius - 12, rw / 2, rh / 2))
             const span = 0.36
             ctx.save()
             ctx.translate(GLOW_BLEED, GLOW_BLEED)
