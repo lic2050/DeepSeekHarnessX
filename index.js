@@ -1,12 +1,18 @@
 /** Host half of the sidebar balance bundle: persists the plugin's settings in the DSH home. */
+import { readFileSync } from 'node:fs'
 import { mkdir, readFile, rename, rmdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
 const ROUTE = '/deepseek-harness-x/settings'
 const USAGE_ROUTE = '/deepseek-harness-x/usage'
+const UPDATE_ROUTE = '/deepseek-harness-x/update'
+const RELEASES_API = 'https://api.github.com/repos/lic2050/DeepSeekHarnessX/releases/latest'
+const UPDATE_TTL_MS = 10 * 60_000
+const PACKAGE_VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
+let updateCache = { at: 0, value: null }
 const MAX_BODY_BYTES = 16 * 1024
 const USAGE_TTL_MS = 55_000
-const DEFAULT_SETTINGS = { card: true, glow: true, speed: 1, palette: 'stellar' }
+const DEFAULT_SETTINGS = { card: true, glow: true, speed: 1, palette: 'stellar', checkUpdates: true, autoUpdate: false }
 const PALETTES = new Set(['stellar', 'glacier', 'sunset', 'cyber'])
 
 /** @param {unknown} raw @returns {typeof DEFAULT_SETTINGS} */
@@ -18,7 +24,71 @@ function normalize(raw) {
     glow: typeof source.glow === 'boolean' ? source.glow : true,
     speed: Number.isFinite(speed) ? Math.min(2.5, Math.max(0.3, Math.round(speed * 10) / 10)) : 1,
     palette: PALETTES.has(source.palette) ? source.palette : 'stellar',
+    checkUpdates: typeof source.checkUpdates === 'boolean' ? source.checkUpdates : true,
+    autoUpdate: typeof source.autoUpdate === 'boolean' ? source.autoUpdate : false,
   }
+}
+
+function newerVersion(latest, current) {
+  const parse = value => String(value).replace(/^v/i, '').split('.').map(part => Number.parseInt(part, 10) || 0)
+  const left = parse(latest)
+  const right = parse(current)
+  for (let index = 0; index < 3; index++) {
+    if ((left[index] ?? 0) > (right[index] ?? 0)) return true
+    if ((left[index] ?? 0) < (right[index] ?? 0)) return false
+  }
+  return false
+}
+
+/**
+ * Read the latest GitHub Release and compare it with this installed package.
+ * @param {import('@deepseek-ai/cordis').Context} ctx
+ * @param {boolean} force bypass the short cache
+ */
+async function checkUpdate(ctx, force = false) {
+  const now = Date.now()
+  if (!force && updateCache.value !== null && now - updateCache.at < UPDATE_TTL_MS) return updateCache.value
+  let release
+  try {
+    const response = await fetch(RELEASES_API, {
+      headers: { accept: 'application/vnd.github+json', 'user-agent': 'DeepSeekHarnessX' },
+    })
+    if (!response.ok) return { current: PACKAGE_VERSION, error: 'network' }
+    release = await response.json()
+  } catch { return { current: PACKAGE_VERSION, error: 'network' } }
+  const latest = String(release?.tag_name ?? '').replace(/^v/i, '')
+  if (latest === '') return { current: PACKAGE_VERSION, error: 'release' }
+  const asset = (release.assets ?? []).find(item => String(item?.name ?? '').endsWith('.tgz'))
+  const value = {
+    current: PACKAGE_VERSION,
+    latest,
+    available: newerVersion(latest, PACKAGE_VERSION),
+    releaseUrl: release.html_url ?? null,
+    publishedAt: release.published_at ?? null,
+    notes: release.body ?? '',
+    installUrl: asset?.browser_download_url ?? null,
+  }
+  updateCache = { at: now, value }
+  return value
+}
+
+/**
+ * Start installing the latest release through the plugin manager. The HTTP response leaves first so
+ * the manager may stop this plugin without aborting the request.
+ * @param {import('@deepseek-ai/cordis').Context} ctx
+ */
+async function startUpdate(ctx) {
+  const info = await checkUpdate(ctx, true)
+  if (info.error !== undefined) return { started: false, reason: 'error' }
+  if (!info.available) return { started: false, reason: 'current', current: info.current }
+  if (info.installUrl === null) return { started: false, reason: 'manual', releaseUrl: info.releaseUrl }
+  const manager = ctx.get('pluginManager')
+  if (manager === undefined) return { started: false, reason: 'manual', releaseUrl: info.releaseUrl }
+  updateCache = { at: 0, value: null }
+  setTimeout(() => {
+    manager.installBundle(info.installUrl, { saveExact: true }).catch(() => {})
+  }, 100)
+  return { started: true, latest: info.latest }
 }
 
 /** @param {import('node:http').ServerResponse} response */
@@ -239,4 +309,25 @@ export function apply(ctx) {
       sendJson(response, 200, await readUsage(ctx))
     },
   }), 'deepseek-harness-x: usage route')
+
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: UPDATE_ROUTE,
+    handler: async (request, response) => {
+      const rejection = ctx.connection.requestRejection(request)
+      if (rejection !== undefined) { response.statusCode = rejection; response.end(); return }
+      if (request.method === 'GET') {
+        const url = new URL(String(request.url), 'http://localhost')
+        sendJson(response, 200, await checkUpdate(ctx, url.searchParams.get('refresh') === '1'))
+        return
+      }
+      if (request.method !== 'POST') {
+        response.statusCode = 405
+        response.setHeader('allow', 'GET, POST')
+        response.end()
+        return
+      }
+      sendJson(response, 200, await startUpdate(ctx))
+    },
+  }), 'deepseek-harness-x: update route')
 }

@@ -18,6 +18,7 @@ window.__ModuleLoader__.load({
         label: '余额',
         unavailable: '余额不可用',
         usageToday: '今日', usageWeek: '本周', unitTokens: 'tokens', usageUnavailable: '用量不可用',
+        updateSection: '更新', updateCheck: '检查更新', updateAutoCheck: '自动检查更新', updateAutoUpdate: '自动更新', updateAutoUpdateDesc: '自动更新会通过插件管理器安装 Release 包。', updateUpToDate: '已是最新版本', updateAvailable: '有新版本', updateStarted: '正在更新，完成后会自动重载', updateError: '检查更新失败', updateManual: '无法自动更新，请打开 Release 手动更新', updateOpenRelease: '打开 Release',
         settingsLabel: 'HarnessX',
         cardSection: '余额卡片',
         cardShow: '显示余额卡片',
@@ -40,6 +41,7 @@ window.__ModuleLoader__.load({
         label: 'Balance',
         unavailable: 'Balance unavailable',
         usageToday: 'Today', usageWeek: 'This week', unitTokens: 'tokens', usageUnavailable: 'Usage unavailable',
+        updateSection: 'Updates', updateCheck: 'Check for updates', updateAutoCheck: 'Check automatically', updateAutoUpdate: 'Update automatically', updateAutoUpdateDesc: 'Automatic updates install the release package through the plugin manager.', updateUpToDate: 'Up to date', updateAvailable: 'Update available', updateStarted: 'Updating; the page reloads when done', updateError: 'Update check failed', updateManual: 'Automatic update unavailable; open the release page', updateOpenRelease: 'Open release',
         settingsLabel: 'HarnessX',
         cardSection: 'Balance card',
         cardShow: 'Show balance card',
@@ -62,6 +64,7 @@ window.__ModuleLoader__.load({
         label: '残高',
         unavailable: '残高を取得できません',
         usageToday: '今日', usageWeek: '今週', unitTokens: 'トークン', usageUnavailable: '用量を取得できません',
+        updateSection: '更新', updateCheck: '更新を確認', updateAutoCheck: '自動で確認', updateAutoUpdate: '自動更新', updateAutoUpdateDesc: '自動更新はプラグインマネージャー経由で Release パッケージをインストールします。', updateUpToDate: '最新です', updateAvailable: '新しいバージョンがあります', updateStarted: '更新中です。完了すると自動で再読み込みします', updateError: '更新の確認に失敗しました', updateManual: '自動更新できません。Release ページから更新してください', updateOpenRelease: 'Release を開く',
         settingsLabel: 'HarnessX',
         cardSection: '残高カード',
         cardShow: '残高カードを表示',
@@ -84,6 +87,7 @@ window.__ModuleLoader__.load({
         label: 'Saldo',
         unavailable: 'Saldo no disponible',
         usageToday: 'Hoy', usageWeek: 'Esta semana', unitTokens: 'tokens', usageUnavailable: 'Uso no disponible',
+        updateSection: 'Actualizaciones', updateCheck: 'Buscar actualizaciones', updateAutoCheck: 'Comprobar automáticamente', updateAutoUpdate: 'Actualizar automáticamente', updateAutoUpdateDesc: 'La actualización automática instala el paquete del release mediante el gestor de plugins.', updateUpToDate: 'Actualizado', updateAvailable: 'Actualización disponible', updateStarted: 'Actualizando; la página se recargará al terminar', updateError: 'Error al buscar actualizaciones', updateManual: 'Actualización automática no disponible; abre la página del release', updateOpenRelease: 'Abrir release',
         settingsLabel: 'HarnessX',
         cardSection: 'Tarjeta de saldo',
         cardShow: 'Mostrar tarjeta de saldo',
@@ -106,6 +110,7 @@ window.__ModuleLoader__.load({
         label: 'Solde',
         unavailable: 'Solde indisponible',
         usageToday: "Aujourd'hui", usageWeek: 'Cette semaine', unitTokens: 'tokens', usageUnavailable: 'Usage indisponible',
+        updateSection: 'Mises à jour', updateCheck: 'Vérifier les mises à jour', updateAutoCheck: 'Vérifier automatiquement', updateAutoUpdate: 'Mettre à jour automatiquement', updateAutoUpdateDesc: 'La mise à jour automatique installe le paquet de version via le gestionnaire de plugins.', updateUpToDate: 'À jour', updateAvailable: 'Mise à jour disponible', updateStarted: 'Mise à jour en cours ; la page se rechargera', updateError: 'Échec de la vérification', updateManual: 'Mise à jour automatique indisponible ; ouvrez la page de version', updateOpenRelease: 'Ouvrir la version',
         settingsLabel: 'HarnessX',
         cardSection: 'Carte de solde',
         cardShow: 'Afficher la carte de solde',
@@ -128,6 +133,7 @@ window.__ModuleLoader__.load({
         label: 'Guthaben',
         unavailable: 'Guthaben nicht verfügbar',
         usageToday: 'Heute', usageWeek: 'Diese Woche', unitTokens: 'Tokens', usageUnavailable: 'Nutzung nicht verfügbar',
+        updateSection: 'Updates', updateCheck: 'Nach Updates suchen', updateAutoCheck: 'Automatisch prüfen', updateAutoUpdate: 'Automatisch aktualisieren', updateAutoUpdateDesc: 'Automatische Updates installieren das Release-Paket über den Plugin-Manager.', updateUpToDate: 'Aktuell', updateAvailable: 'Update verfügbar', updateStarted: 'Aktualisierung läuft; die Seite wird neu geladen', updateError: 'Update-Prüfung fehlgeschlagen', updateManual: 'Automatische Aktualisierung nicht verfügbar; Release-Seite öffnen', updateOpenRelease: 'Release öffnen',
         settingsLabel: 'HarnessX',
         cardSection: 'Guthabenkarte',
         cardShow: 'Guthabenkarte anzeigen',
@@ -150,6 +156,7 @@ window.__ModuleLoader__.load({
         label: 'Баланс',
         unavailable: 'Баланс недоступен',
         usageToday: 'Сегодня', usageWeek: 'На этой неделе', unitTokens: 'токенов', usageUnavailable: 'Данные об использовании недоступны',
+        updateSection: 'Обновления', updateCheck: 'Проверить обновления', updateAutoCheck: 'Проверять автоматически', updateAutoUpdate: 'Обновлять автоматически', updateAutoUpdateDesc: 'Автообновление устанавливает пакет релиза через менеджер плагинов.', updateUpToDate: 'Актуально', updateAvailable: 'Доступно обновление', updateStarted: 'Обновление; страница перезагрузится', updateError: 'Не удалось проверить обновления', updateManual: 'Автообновление недоступно; откройте страницу релиза', updateOpenRelease: 'Открыть релиз',
         settingsLabel: 'HarnessX',
         cardSection: 'Карточка баланса',
         cardShow: 'Показывать карточку баланса',
@@ -172,6 +179,7 @@ window.__ModuleLoader__.load({
         label: 'Saldo',
         unavailable: 'Saldo indisponível',
         usageToday: 'Hoje', usageWeek: 'Esta semana', unitTokens: 'tokens', usageUnavailable: 'Uso indisponível',
+        updateSection: 'Atualizações', updateCheck: 'Verificar atualizações', updateAutoCheck: 'Verificar automaticamente', updateAutoUpdate: 'Atualizar automaticamente', updateAutoUpdateDesc: 'A atualização automática instala o pacote do release pelo gerenciador de plugins.', updateUpToDate: 'Atualizado', updateAvailable: 'Atualização disponível', updateStarted: 'Atualizando; a página recarregará', updateError: 'Falha ao verificar atualizações', updateManual: 'Atualização automática indisponível; abra a página do release', updateOpenRelease: 'Abrir release',
         settingsLabel: 'HarnessX',
         cardSection: 'Cartão de saldo',
         cardShow: 'Mostrar cartão de saldo',
@@ -217,6 +225,10 @@ window.__ModuleLoader__.load({
 .sb-palette[aria-pressed='true'] { border-color: var(--dsw-alias-state-business-primary); background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
 .sb-palette:disabled { opacity: 0.5; cursor: default; }
 .sb-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.sb-button { flex: none; height: 28px; padding: 0 12px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 12px; cursor: pointer; }
+.sb-button:disabled { opacity: 0.5; cursor: default; }
+.sb-link { color: var(--dsw-alias-label-secondary); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .sb-button:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); } }
 @media (hover: hover) { .sb-palette:hover:not(:disabled) { color: var(--dsw-alias-label-primary); } }
 `
 
@@ -366,7 +378,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, DICTIONARIES), 'sidebar-balance: dictionaries')
 
-        let settings = { card: true, glow: true, speed: 1, palette: 'stellar' }
+        let settings = { card: true, glow: true, speed: 1, palette: 'stellar', checkUpdates: true, autoUpdate: false }
         let dirty = false
         const listeners = new Set()
         const notify = () => { for (const listener of [...listeners]) listener() }
@@ -406,6 +418,8 @@ window.__ModuleLoader__.load({
               glow: typeof stored.glow === 'boolean' ? stored.glow : true,
               speed: clampSpeed(stored.speed ?? 1),
               palette: PALETTES.some(palette => palette.id === stored.palette) ? stored.palette : 'stellar',
+              checkUpdates: typeof stored.checkUpdates === 'boolean' ? stored.checkUpdates : true,
+              autoUpdate: typeof stored.autoUpdate === 'boolean' ? stored.autoUpdate : false,
             }
             notify()
           } catch {}
@@ -427,6 +441,66 @@ window.__ModuleLoader__.load({
         function SettingsPage({ t }) {
           const current = useSettings()
           const glowOff = !current.glow
+          const [update, setUpdate] = React.useState(null)
+          const [updateBusy, setUpdateBusy] = React.useState(false)
+          const autoStarted = React.useRef(false)
+
+          const checkUpdate = React.useCallback(async force => {
+            setUpdateBusy(true)
+            try {
+              const response = await fetch(`deepseek-harness-x/update${force ? '?refresh=1' : ''}`, { cache: 'no-store' })
+              if (!response.ok) throw new Error('update check failed')
+              setUpdate(await response.json())
+            } catch {
+              setUpdate({ error: true })
+            } finally {
+              setUpdateBusy(false)
+            }
+          }, [])
+
+          React.useEffect(() => {
+            if (!current.checkUpdates) return
+            void checkUpdate(false)
+            const timer = window.setInterval(() => { void checkUpdate(false) }, 6 * 60 * 60_000)
+            return () => { window.clearInterval(timer) }
+          }, [current.checkUpdates, checkUpdate])
+
+          React.useEffect(() => {
+            if (!current.autoUpdate || autoStarted.current) return
+            if (update === null || update.available !== true || typeof update.installUrl !== 'string') return
+            autoStarted.current = true
+            void (async () => {
+              setUpdateBusy(true)
+              try {
+                const response = await fetch('deepseek-harness-x/update', { method: 'POST' })
+                if (!response.ok) throw new Error('update failed')
+                const result = await response.json()
+                setUpdate(previous => previous === null ? previous : {
+                  ...previous,
+                  updating: result?.started === true,
+                  manual: result?.started !== true,
+                })
+              } catch {
+                setUpdate(previous => previous === null ? previous : { ...previous, manual: true })
+              } finally {
+                setUpdateBusy(false)
+              }
+            })()
+          }, [current.autoUpdate, update])
+
+          const updateStatus = update === null
+            ? '—'
+            : update.error !== undefined
+              ? t('updateError')
+              : update.updating === true
+                ? t('updateStarted')
+                : update.available === true
+                  ? `${t('updateAvailable')} v${update.latest}`
+                  : `${t('updateUpToDate')}${update.current ? ` · v${update.current}` : ''}`
+          const manualHint = update?.available === true
+            && (update.installUrl === null || update.installUrl === undefined || update.manual === true)
+            ? t('updateManual')
+            : null
           return h(React.Fragment, null,
             h('style', null, SETTINGS_CSS),
             h('div', { className: 'sb-settings' },
@@ -504,7 +578,43 @@ window.__ModuleLoader__.load({
                       style: { background: `conic-gradient(${palette.colors.join(',')})` },
                     }),
                     t(palette.label),
-                  ])))))
+                  ]))))),
+              h('section', { className: 'sb-group' },
+                h('h3', { className: 'sb-group-title' }, t('updateSection')),
+                h('div', { className: 'sb-row' },
+                  h('div', { className: 'sb-copy' },
+                    h('div', { className: 'sb-label' }, updateStatus),
+                    update?.releaseUrl ? h('a', {
+                      className: 'sb-link',
+                      href: update.releaseUrl,
+                      target: '_blank',
+                      rel: 'noreferrer',
+                    }, t('updateOpenRelease')) : null,
+                    manualHint === null ? null : h('div', { className: 'sb-desc' }, manualHint)),
+                  h('div', { className: 'sb-control' },
+                    h('button', {
+                      className: 'sb-button',
+                      type: 'button',
+                      disabled: updateBusy || update?.updating === true,
+                      onClick: () => { void checkUpdate(true) },
+                    }, t('updateCheck')))),
+                h('div', { className: 'sb-row' },
+                  h('div', { className: 'sb-copy' },
+                    h('div', { className: 'sb-label' }, t('updateAutoCheck'))),
+                  h(Switch, {
+                    checked: current.checkUpdates,
+                    label: t('updateAutoCheck'),
+                    onChange: value => { settingsStore.update({ checkUpdates: value }) },
+                  })),
+                h('div', { className: 'sb-row' },
+                  h('div', { className: 'sb-copy' },
+                    h('div', { className: 'sb-label' }, t('updateAutoUpdate')),
+                    h('div', { className: 'sb-desc' }, t('updateAutoUpdateDesc'))),
+                  h(Switch, {
+                    checked: current.autoUpdate,
+                    label: t('updateAutoUpdate'),
+                    onChange: value => { settingsStore.update({ autoUpdate: value }) },
+                  })))
             ))
         }
 
@@ -698,8 +808,9 @@ window.__ModuleLoader__.load({
           ])
         }
 
-        // 光晕与线宽会溢出卡片边缘，画布四周留出余量，路径才能压在边框圆角上。
-        const GLOW_BLEED = 8
+        // 光晕与线宽会溢出卡片边缘，画布四周留出余量；blur(4px) 的尾巴约 12px，
+        // 余量不够时拐角外侧的光会被画布削掉，看起来就像光弧的圆角变小了。
+        const GLOW_BLEED = 20
 
         function GlowLayer({ sessionId, useSessionStatus }) {
           const current = useSettings()

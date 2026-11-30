@@ -1,8 +1,10 @@
 {
   "name": "@local/deepseek-harness-x",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
+  "description": "DeepSeek Harness plugin: sidebar balance, HarnessX settings, and composer glow.",
+  "repository": { "type": "git", "url": "https://github.com/lic2050/DeepSeekHarnessX.git" },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -14,7 +16,10 @@
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
-    "icon.svg"
+    "icon.svg",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md"
   ],
   "dsh": {
     "bundle": {
